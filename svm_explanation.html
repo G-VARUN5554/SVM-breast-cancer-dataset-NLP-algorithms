@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVM Breast Cancer Classifier - Visual Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+        }
+        
+        .section-title {
+            color: #764ba2;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .code-block {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            border-left: 3px solid #667eea;
+        }
+        
+        .code-line {
+            margin: 5px 0;
+            padding: 5px;
+            transition: background 0.3s;
+        }
+        
+        .code-line:hover {
+            background: #e8eaf6;
+            border-radius: 4px;
+        }
+        
+        .keyword {
+            color: #d73a49;
+            font-weight: bold;
+        }
+        
+        .function {
+            color: #6f42c1;
+        }
+        
+        .string {
+            color: #032f62;
+        }
+        
+        .comment {
+            color: #6a737d;
+            font-style: italic;
+        }
+        
+        .explanation {
+            background: #fff9e6;
+            border-left: 3px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .visual-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+        }
+        
+        .visual-title {
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .diagram {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .box {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .arrow {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 24px;
+            color: #667eea;
+        }
+        
+        .data-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .metric-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .note {
+            background: #e8f5e9;
+            border-left: 3px solid #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            border-left: 3px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 SVM Breast Cancer Classifier</h1>
+        <p class="subtitle">Complete Line-by-Line Visual Explanation</p>
+        
+        <!-- SECTION 1: IMPORTS -->
+        <div class="section">
+            <h2 class="section-title">📦 Step 1: Importing Libraries</h2>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</div>
+            </div>
+            <div class="explanation">
+                <strong>NumPy (Numerical Python):</strong> The fundamental package for scientific computing. It provides support for large multi-dimensional arrays and matrices, along with mathematical functions to operate on these arrays.
+                <br><br>
+                <strong>Why 'as np'?</strong> This creates a shorter alias so you can write <code>np.array()</code> instead of <code>numpy.array()</code>
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt</div>
+            </div>
+            <div class="explanation">
+                <strong>Matplotlib:</strong> A comprehensive library for creating static, animated, and interactive visualizations. The <code>pyplot</code> module provides a MATLAB-like interface for plotting.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn <span class="keyword">import</span> datasets</div>
+            </div>
+            <div class="explanation">
+                <strong>scikit-learn datasets:</strong> Contains pre-loaded toy datasets including the breast cancer dataset used in this notebook.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split</div>
+            </div>
+            <div class="explanation">
+                <strong>train_test_split:</strong> Splits your data into training and testing sets to evaluate model performance on unseen data.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span> StandardScaler</div>
+            </div>
+            <div class="explanation">
+                <strong>StandardScaler:</strong> Standardizes features by removing the mean and scaling to unit variance. This is crucial for SVM as it's sensitive to feature scales.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn.svm <span class="keyword">import</span> SVC</div>
+            </div>
+            <div class="explanation">
+                <strong>SVC (Support Vector Classifier):</strong> The main algorithm! Creates a decision boundary to separate different classes of data.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> accuracy_score, confusion_matrix, classification_report</div>
+            </div>
+            <div class="explanation">
+                <strong>Evaluation Metrics:</strong>
+                <ul>
+                    <li><strong>accuracy_score:</strong> Percentage of correct predictions</li>
+                    <li><strong>confusion_matrix:</strong> Shows true positives, false positives, true negatives, false negatives</li>
+                    <li><strong>classification_report:</strong> Comprehensive metrics including precision, recall, and F1-score</li>
+                </ul>
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line"><span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> PCA</div>
+            </div>
+            <div class="explanation">
+                <strong>PCA (Principal Component Analysis):</strong> Reduces dimensionality while preserving variance. Used here to visualize 30-dimensional data in 2D.
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">📚 Library Overview</div>
+                <div class="grid-container">
+                    <div class="metric-card">
+                        <div class="metric-value">NumPy</div>
+                        <div class="metric-label">Arrays & Math</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Matplotlib</div>
+                        <div class="metric-label">Visualization</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">scikit-learn</div>
+                        <div class="metric-label">Machine Learning</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 2: LOADING DATA -->
+        <div class="section">
+            <h2 class="section-title">📊 Step 2: Loading the Dataset</h2>
+            
+            <div class="code-block">
+                <div class="code-line">data = datasets.load_breast_cancer()</div>
+                <div class="code-line">X = data.data</div>
+                <div class="code-line">y = data.target</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Loads the Wisconsin Breast Cancer dataset, which contains 569 samples with 30 features each.
+                <br><br>
+                <strong>Line 2:</strong> <code>X</code> stores the features (input data) - measurements like radius, texture, perimeter, area, smoothness, etc.
+                <br><br>
+                <strong>Line 3:</strong> <code>y</code> stores the target labels - 0 for malignant, 1 for benign
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🔍 Dataset Structure</div>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Description</th>
+                        <th>Shape</th>
+                    </tr>
+                    <tr>
+                        <td><strong>X (Features)</strong></td>
+                        <td>30 measurements per tumor sample</td>
+                        <td>569 × 30</td>
+                    </tr>
+                    <tr>
+                        <td><strong>y (Labels)</strong></td>
+                        <td>0 = Malignant, 1 = Benign</td>
+                        <td>569 × 1</td>
+                    </tr>
+                </table>
+                
+                <div class="note">
+                    <strong>📌 Features include:</strong> mean radius, mean texture, mean perimeter, mean area, mean smoothness, mean compactness, mean concavity, mean concave points, mean symmetry, mean fractal dimension, and their standard errors and worst values.
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <div class="box" style="background: #e3f2fd;">Dataset Object</div>
+                <span class="arrow">→</span>
+                <div class="box" style="background: #f3e5f5;">Features (X)<br>569 samples × 30 features</div>
+                <span class="arrow">→</span>
+                <div class="box" style="background: #e8f5e9;">Labels (y)<br>569 labels</div>
+            </div>
+        </div>
+        
+        <!-- SECTION 3: TRAIN-TEST SPLIT -->
+        <div class="section">
+            <h2 class="section-title">✂️ Step 3: Splitting the Data</h2>
+            
+            <div class="code-block">
+                <div class="code-line">X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>train_test_split:</strong> Divides the data into training and testing sets.
+                <br><br>
+                <strong>Parameters:</strong>
+                <ul>
+                    <li><code>X, y</code> - The features and labels to split</li>
+                    <li><code>test_size=0.2</code> - 20% of data for testing, 80% for training</li>
+                    <li><code>random_state=42</code> - Ensures reproducibility (same split every time)</li>
+                </ul>
+                <br>
+                <strong>Returns 4 arrays:</strong>
+                <ul>
+                    <li><code>X_train</code> - Training features</li>
+                    <li><code>X_test</code> - Testing features</li>
+                    <li><code>y_train</code> - Training labels</li>
+                    <li><code>y_test</code> - Testing labels</li>
+                </ul>
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">📐 Data Split Visualization</div>
+                <div class="grid-container">
+                    <div class="metric-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <div class="metric-value" style="color: white;">80%</div>
+                        <div class="metric-label" style="color: white;">Training Set<br>455 samples</div>
+                    </div>
+                    <div class="metric-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                        <div class="metric-value" style="color: white;">20%</div>
+                        <div class="metric-label" style="color: white;">Testing Set<br>114 samples</div>
+                    </div>
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Why split the data?</strong> We train the model on one portion and test it on unseen data to evaluate how well it generalizes. This prevents overfitting!
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 4: STANDARDIZATION -->
+        <div class="section">
+            <h2 class="section-title">⚖️ Step 4: Feature Scaling</h2>
+            
+            <div class="code-block">
+                <div class="code-line">scaler = StandardScaler()</div>
+                <div class="code-line">X_train = scaler.fit_transform(X_train)</div>
+                <div class="code-line">X_test = scaler.transform(X_test)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Creates a StandardScaler object.
+                <br><br>
+                <strong>Line 2:</strong> <code>fit_transform</code> does two things:
+                <ul>
+                    <li><strong>fit:</strong> Calculates mean and standard deviation from training data</li>
+                    <li><strong>transform:</strong> Applies standardization: (value - mean) / std_dev</li>
+                </ul>
+                <br>
+                <strong>Line 3:</strong> Only <code>transform</code> on test data using the same mean/std from training. Never fit on test data!
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🔄 Standardization Process</div>
+                
+                <div class="note">
+                    <strong>Formula:</strong> z = (x - μ) / σ
+                    <br>Where μ = mean, σ = standard deviation
+                    <br><br>
+                    <strong>Result:</strong> All features have mean = 0 and standard deviation = 1
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Before Scaling</th>
+                        <th>After Scaling</th>
+                    </tr>
+                    <tr>
+                        <td>Radius</td>
+                        <td>6.981 to 28.11</td>
+                        <td>~-2 to ~3</td>
+                    </tr>
+                    <tr>
+                        <td>Texture</td>
+                        <td>9.71 to 39.28</td>
+                        <td>~-2 to ~3</td>
+                    </tr>
+                    <tr>
+                        <td>Area</td>
+                        <td>143.5 to 2501</td>
+                        <td>~-2 to ~3</td>
+                    </tr>
+                </table>
+                
+                <div class="warning">
+                    <strong>🎯 Why is this crucial for SVM?</strong> SVM uses distance calculations. Without scaling, features with larger values would dominate the distance metric, making the model biased!
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 5: TRAINING THE MODEL -->
+        <div class="section">
+            <h2 class="section-title">🤖 Step 5: Training the SVM Classifier</h2>
+            
+            <div class="code-block">
+                <div class="code-line">svm_classifier = SVC(kernel='linear', C=1)</div>
+                <div class="code-line">svm_classifier.fit(X_train, y_train)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Creates an SVM classifier with specific parameters:
+                <ul>
+                    <li><code>kernel='linear'</code> - Uses a linear decision boundary (a hyperplane)</li>
+                    <li><code>C=1</code> - Regularization parameter. Higher C = less regularization (harder margin)</li>
+                </ul>
+                <br>
+                <strong>Line 2:</strong> Trains the model on the training data. The SVM finds the optimal hyperplane that separates the two classes with maximum margin.
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🧠 How SVM Works</div>
+                
+                <div class="note">
+                    <strong>Support Vector Machine Goal:</strong> Find the hyperplane that best separates the classes while maximizing the margin (distance) between the closest points of each class.
+                    <br><br>
+                    <strong>Support Vectors:</strong> The critical data points closest to the decision boundary that define the hyperplane.
+                </div>
+                
+                <div class="diagram" style="margin: 30px 0;">
+                    <div style="display: inline-block; width: 80%; background: #f5f5f5; padding: 30px; border-radius: 10px;">
+                        <div style="text-align: center; font-size: 1.2em; margin-bottom: 20px;">
+                            <strong>Linear SVM Decision Boundary</strong>
+                        </div>
+                        <div style="position: relative; height: 200px;">
+                            <div style="position: absolute; left: 10%; top: 20%; width: 30px; height: 30px; background: #e3f2fd; border-radius: 50%; border: 3px solid #2196F3;"></div>
+                            <div style="position: absolute; left: 15%; top: 60%; width: 30px; height: 30px; background: #e3f2fd; border-radius: 50%; border: 3px solid #2196F3;"></div>
+                            <div style="position: absolute; left: 20%; top: 40%; width: 30px; height: 30px; background: #e3f2fd; border-radius: 50%; border: 3px solid #2196F3;"></div>
+                            
+                            <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #4caf50;"></div>
+                            <div style="position: absolute; left: 50%; top: 50%; transform: translateY(-50%); background: white; padding: 5px 10px; border: 2px solid #4caf50; border-radius: 5px;">Decision Boundary</div>
+                            
+                            <div style="position: absolute; right: 10%; top: 25%; width: 30px; height: 30px; background: #f3e5f5; border-radius: 50%; border: 3px solid #9c27b0;"></div>
+                            <div style="position: absolute; right: 15%; top: 65%; width: 30px; height: 30px; background: #f3e5f5; border-radius: 50%; border: 3px solid #9c27b0;"></div>
+                            <div style="position: absolute; right: 20%; top: 35%; width: 30px; height: 30px; background: #f3e5f5; border-radius: 50%; border: 3px solid #9c27b0;"></div>
+                        </div>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <span style="display: inline-block; margin: 0 20px;">
+                                <span style="display: inline-block; width: 20px; height: 20px; background: #e3f2fd; border: 2px solid #2196F3; border-radius: 50%; vertical-align: middle;"></span>
+                                <span style="margin-left: 10px;">Benign</span>
+                            </span>
+                            <span style="display: inline-block; margin: 0 20px;">
+                                <span style="display: inline-block; width: 20px; height: 20px; background: #f3e5f5; border: 2px solid #9c27b0; border-radius: 50%; vertical-align: middle;"></span>
+                                <span style="margin-left: 10px;">Malignant</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                        <th>Effect</th>
+                    </tr>
+                    <tr>
+                        <td>kernel</td>
+                        <td>'linear'</td>
+                        <td>Creates a straight line/plane decision boundary</td>
+                    </tr>
+                    <tr>
+                        <td>C</td>
+                        <td>1</td>
+                        <td>Moderate regularization - balances margin size vs. classification errors</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- SECTION 6: MAKING PREDICTIONS -->
+        <div class="section">
+            <h2 class="section-title">🎯 Step 6: Making Predictions</h2>
+            
+            <div class="code-block">
+                <div class="code-line">y_pred = svm_classifier.predict(X_test)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>predict:</strong> Uses the trained model to classify the test samples. For each sample in X_test, it predicts whether it's benign (1) or malignant (0).
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🔮 Prediction Process</div>
+                
+                <div class="data-flow">
+                    <div class="box" style="background: #e3f2fd;">Test Sample<br>(30 features)</div>
+                    <span class="arrow">→</span>
+                    <div class="box" style="background: #f3e5f5;">Trained SVM<br>Model</div>
+                    <span class="arrow">→</span>
+                    <div class="box" style="background: #e8f5e9;">Prediction<br>0 or 1</div>
+                </div>
+                
+                <div class="note">
+                    The model calculates which side of the decision boundary each test sample falls on, then assigns the corresponding class label.
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 7: EVALUATION -->
+        <div class="section">
+            <h2 class="section-title">📈 Step 7: Evaluating Performance</h2>
+            
+            <div class="code-block">
+                <div class="code-line">accuracy = accuracy_score(y_test, y_pred)</div>
+                <div class="code-line">conf_matrix = confusion_matrix(y_test, y_pred)</div>
+                <div class="code-line">classification_rep = classification_report(y_test, y_pred)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Calculates accuracy = (correct predictions) / (total predictions)
+                <br><br>
+                <strong>Line 2:</strong> Creates a confusion matrix showing:
+                <ul>
+                    <li>True Negatives (correctly predicted malignant)</li>
+                    <li>False Positives (predicted benign, actually malignant)</li>
+                    <li>False Negatives (predicted malignant, actually benign)</li>
+                    <li>True Positives (correctly predicted benign)</li>
+                </ul>
+                <br>
+                <strong>Line 3:</strong> Generates a detailed report with precision, recall, and F1-score for each class.
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">📊 Confusion Matrix Explained</div>
+                
+                <div style="overflow-x: auto;">
+                    <table style="margin: 20px auto; max-width: 600px;">
+                        <tr>
+                            <th colspan="2" rowspan="2" style="background: white; border: none;"></th>
+                            <th colspan="2" style="text-align: center;">Predicted</th>
+                        </tr>
+                        <tr>
+                            <th>Malignant (0)</th>
+                            <th>Benign (1)</th>
+                        </tr>
+                        <tr>
+                            <th rowspan="2" style="vertical-align: middle;">Actual</th>
+                            <th>Malignant (0)</th>
+                            <td style="background: #c8e6c9; text-align: center;"><strong>True Negative (TN)</strong><br>Correctly identified malignant</td>
+                            <td style="background: #ffcdd2; text-align: center;"><strong>False Positive (FP)</strong><br>Wrongly predicted benign</td>
+                        </tr>
+                        <tr>
+                            <th>Benign (1)</th>
+                            <td style="background: #ffcdd2; text-align: center;"><strong>False Negative (FN)</strong><br>Wrongly predicted malignant</td>
+                            <td style="background: #c8e6c9; text-align: center;"><strong>True Positive (TP)</strong><br>Correctly identified benign</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="grid-container" style="margin-top: 30px;">
+                    <div class="note">
+                        <strong>Precision = TP / (TP + FP)</strong>
+                        <br>Of all predicted benign cases, how many were actually benign?
+                    </div>
+                    <div class="note">
+                        <strong>Recall = TP / (TP + FN)</strong>
+                        <br>Of all actual benign cases, how many did we correctly identify?
+                    </div>
+                    <div class="note">
+                        <strong>F1-Score = 2 × (Precision × Recall) / (Precision + Recall)</strong>
+                        <br>Harmonic mean of precision and recall
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 8: PCA -->
+        <div class="section">
+            <h2 class="section-title">📉 Step 8: Dimensionality Reduction with PCA</h2>
+            
+            <div class="code-block">
+                <div class="code-line">pca = PCA(n_components=2)</div>
+                <div class="code-line">X_train_pca = pca.fit_transform(X_train)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Creates a PCA object that will reduce data to 2 dimensions (so we can plot it!)
+                <br><br>
+                <strong>Line 2:</strong> Transforms the 30-dimensional training data into 2 dimensions while preserving as much variance as possible.
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🔍 PCA Transformation</div>
+                
+                <div class="data-flow">
+                    <div class="box" style="background: #e3f2fd;">Original Data<br>30 Dimensions</div>
+                    <span class="arrow">→</span>
+                    <div class="box" style="background: #f3e5f5;">PCA<br>Transformation</div>
+                    <span class="arrow">→</span>
+                    <div class="box" style="background: #e8f5e9;">Reduced Data<br>2 Dimensions</div>
+                </div>
+                
+                <div class="note">
+                    <strong>Why PCA?</strong> We can't visualize 30-dimensional data! PCA finds the two directions (principal components) that capture the most variation in the data, allowing us to create a 2D scatter plot.
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Important:</strong> PCA is only used for visualization here. The actual SVM model uses all 30 features for better accuracy!
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 9: VISUALIZATION -->
+        <div class="section">
+            <h2 class="section-title">📊 Step 9: Creating the Visualization</h2>
+            
+            <div class="code-block">
+                <div class="code-line">plt.figure(figsize=(10, 6))</div>
+            </div>
+            <div class="explanation">
+                Creates a new figure with size 10 inches wide × 6 inches tall.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line">plt.scatter(X_train_pca[:, 0], X_train_pca[:, 1], c=y_train, cmap=plt.cm.Paired, s=50, label="Training Data")</div>
+                <div class="code-line">plt.xlabel('First Principal Component')</div>
+                <div class="code-line">plt.ylabel('Second Principal Component')</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Creates a scatter plot:
+                <ul>
+                    <li><code>X_train_pca[:, 0]</code> - First principal component (x-axis)</li>
+                    <li><code>X_train_pca[:, 1]</code> - Second principal component (y-axis)</li>
+                    <li><code>c=y_train</code> - Colors points by class (benign vs malignant)</li>
+                    <li><code>cmap=plt.cm.Paired</code> - Uses a paired colormap</li>
+                    <li><code>s=50</code> - Point size of 50</li>
+                </ul>
+                <br>
+                <strong>Lines 2-3:</strong> Add axis labels
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line">h = .02</div>
+                <div class="code-line">x_min, x_max = X_train_pca[:, 0].min() - 1, X_train_pca[:, 0].max() + 1</div>
+                <div class="code-line">y_min, y_max = X_train_pca[:, 1].min() - 1, X_train_pca[:, 1].max() + 1</div>
+                <div class="code-line">xx, yy = np.meshgrid(np.arange(x_min, x_max, h), np.arange(y_min, y_max, h))</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Preparing to plot the decision boundary:</strong>
+                <br><br>
+                <strong>Line 1:</strong> Step size for the mesh grid (0.02 units between grid points)
+                <br><br>
+                <strong>Lines 2-3:</strong> Find the range of the data and add 1 unit padding
+                <br><br>
+                <strong>Line 4:</strong> Creates a mesh grid - a 2D grid of points covering the entire plot area. This will be used to show the decision boundary as a colored region.
+            </div>
+            
+            <div class="code-block">
+                <div class="code-line">Z = svm_classifier.predict(pca.inverse_transform(np.c_[xx.ravel(), yy.ravel()]))</div>
+                <div class="code-line">Z = Z.reshape(xx.shape)</div>
+                <div class="code-line">plt.contourf(xx, yy, Z, cmap=plt.cm.Paired, alpha=0.2)</div>
+            </div>
+            
+            <div class="explanation">
+                <strong>Line 1:</strong> Complex but crucial step:
+                <ul>
+                    <li><code>xx.ravel(), yy.ravel()</code> - Flattens the mesh grid to 1D arrays</li>
+                    <li><code>np.c_[...]</code> - Combines them into coordinate pairs</li>
+                    <li><code>pca.inverse_transform</code> - Converts 2D points back to 30D space</li>
+                    <li><code>svm_classifier.predict</code> - Predicts class for each grid point</li>
+                </ul>
+                <br>
+                <strong>Line 2:</strong> Reshapes predictions back to the grid shape
+                <br><br>
+                <strong>Line 3:</strong> Creates a filled contour plot showing the decision regions with 20% opacity
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">🎨 Visualization Layers</div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(102, 126, 234, 0.1); border-left: 4px solid #667eea;">
+                        <strong>Layer 1:</strong> Colored background regions (decision boundary visualization)
+                    </div>
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(118, 75, 162, 0.1); border-left: 4px solid #764ba2;">
+                        <strong>Layer 2:</strong> Scatter plot of training data points
+                    </div>
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4caf50;">
+                        <strong>Layer 3:</strong> Axis labels and legend
+                    </div>
+                </div>
+                
+                <div class="note">
+                    The decision boundary is where the background color changes. Points on one side are classified as benign, points on the other as malignant!
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 10: DISPLAYING RESULTS -->
+        <div class="section">
+            <h2 class="section-title">🖨️ Step 10: Printing Results</h2>
+            
+            <div class="code-block">
+                <div class="code-line">print("Accuracy:", accuracy)</div>
+                <div class="code-line">print("Confusion Matrix:\n", conf_matrix)</div>
+                <div class="code-line">print("Classification Report:\n", classification_rep)</div>
+            </div>
+            
+            <div class="explanation">
+                Displays the evaluation metrics calculated earlier:
+                <ul>
+                    <li>The accuracy score</li>
+                    <li>The confusion matrix</li>
+                    <li>The detailed classification report</li>
+                </ul>
+            </div>
+            
+            <div class="visual-box">
+                <div class="visual-title">📋 Expected Output Format</div>
+                
+                <div class="code-block">
+                    <div style="color: #333;">Accuracy: 0.9736842105263158</div>
+                    <div style="color: #333; margin-top: 10px;">Confusion Matrix:</div>
+                    <div style="color: #333;"> [[43  0]</div>
+                    <div style="color: #333;">  [ 3 68]]</div>
+                    <div style="color: #333; margin-top: 10px;">Classification Report:</div>
+                    <div style="color: #333;">              precision    recall  f1-score   support</div>
+                    <div style="color: #333;">           0       0.93      1.00      0.97        43</div>
+                    <div style="color: #333;">           1       1.00      0.96      0.98        71</div>
+                </div>
+                
+                <div class="grid-container" style="margin-top: 20px;">
+                    <div class="metric-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+                        <div class="metric-value" style="color: white;">~97%</div>
+                        <div class="metric-label" style="color: white;">Accuracy</div>
+                    </div>
+                    <div class="metric-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <div class="metric-value" style="color: white;">3</div>
+                        <div class="metric-label" style="color: white;">Misclassifications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SUMMARY -->
+        <div class="section" style="border-left: 4px solid #4caf50;">
+            <h2 class="section-title" style="color: #4caf50;">🎓 Complete Workflow Summary</h2>
+            
+            <div class="visual-box" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-color: #4caf50;">
+                <div class="diagram">
+                    <div class="box" style="background: white;">1. Load Data</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">2. Split Train/Test</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">3. Standardize Features</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">4. Train SVM</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">5. Make Predictions</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">6. Evaluate Performance</div>
+                    <span class="arrow">↓</span>
+                    <div class="box" style="background: white;">7. Visualize (PCA)</div>
+                </div>
+            </div>
+            
+            <div class="note" style="margin-top: 30px;">
+                <strong>🎯 Key Takeaways:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>The SVM finds an optimal hyperplane to separate benign from malignant tumors</li>
+                    <li>Feature scaling is essential for SVM to work properly</li>
+                    <li>We achieve ~97% accuracy in detecting breast cancer</li>
+                    <li>PCA helps us visualize the high-dimensional data in 2D</li>
+                    <li>The confusion matrix shows very few misclassifications</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #e0e0e0; color: #666;">
+            <p>📚 Complete SVM Breast Cancer Classifier Guide</p>
+            <p style="margin-top: 10px;">Created with detailed explanations and visual representations</p>
+        </div>
+    </div>
+</body>
+</html>
